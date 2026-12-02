@@ -112,10 +112,10 @@ wide: true
 <section class="chapter" id="ch-forecast" aria-labelledby="ch-forecast-title">
   <div class="chapter-text flow">
     <h2 id="ch-forecast-title">The district's own study saw this coming</h2>
-    <p>The 2022 Kofron study, done for the district's facilities planning, forecast <span data-draw="hl-mid">—</span> students for this fall. The actual count was <span data-draw="hl-actual">—</span>.</p>
+    <p>The 2022 Kofron study, done for the district's facilities planning, forecast a <span data-draw="hl-mid-pct">—</span> decline by this fall. Enrollment fell <span data-draw="hl-actual-pct">—</span>, from <span data-draw="hl-base">—</span> in 2021-22 to <span data-draw="hl-actual">—</span> this fall.</p>
     <p>It pointed to births falling steadily since 2010 and fewer young families moving in. The 2024 McKibben study expected more young families and is running a little high.</p>
     <p>Split into grades K-5 and 6-8, Kofron's middle forecast has stayed within a few percent of actual enrollment in both. That comparison is at the foot of the page.</p>
-    <p class="text-meta text-deemphasized">Source: Kofron, ES65 Geodemographic Study (2022); McKibben Demographic Consulting (2024); both scaled to district counts.</p>
+    <p class="text-meta text-deemphasized">Source: Kofron, ES65 Geodemographic Study (2022); McKibben Demographic Consulting (2024). Neither study reports District 65 enrollment. Kofron counts every school-age child living inside the boundary, including children in private, parochial and home school; McKibben's totals include Park School, the Rice Children's Center and special education students placed outside the district. Both are shown scaled to the district's own counts, so the comparison is between rates of change, not headcounts.</p>
   </div>
   <figure class="chapter-fig card">
     <figcaption>K-8 enrollment: actual and forecasts</figcaption>
@@ -131,9 +131,9 @@ wide: true
 <section class="chapter" id="ch-ahead" aria-labelledby="ch-ahead-title">
   <div class="chapter-text flow">
     <h2 id="ch-ahead-title">What comes next</h2>
-    <p>Both studies expect about 4,500 to 5,300 K-8 students by 2031-32. Thrive65's update of Kofron's method, starting from this fall's actual count, points to about <span data-draw="s-t65">—</span> (<span data-draw="s-t65r">—</span>). Using the district's capacity method, today's buildings hold about 8,150 students, and about 7,200 after the two proposed closures.</p>
+    <p>Carried onto the district's enrollment base, the two studies point to about 4,500 to 5,300 K-8 students by 2031-32. Thrive65's update of Kofron's method, starting from this fall's actual count, points to about <span data-draw="s-t65">—</span> (<span data-draw="s-t65r">—</span>). Using the district's capacity method, today's buildings hold about 8,150 students, and about 7,200 after the two proposed closures.</p>
     <p>The Thrive65 update uses county birth records for each kindergarten class. It assumes births hold at the 2023 level, so if they keep falling, enrollment will land nearer the low end.</p>
-    <p class="text-meta text-deemphasized">Source: Kofron rescaled to the district's 2021-22 count; McKibben rescaled to its 2024-25 count.</p>
+    <p class="text-meta text-deemphasized">Source: Kofron rescaled to the district's 2021-22 count; McKibben rescaled to its 2024-25 count. Neither study reports District 65 enrollment. Kofron counts every school-age child living inside the boundary, including children in private, parochial and home school; McKibben's totals include Park School, the Rice Children's Center and special education students placed outside the district. Both are shown scaled to the district's own counts, so the comparison is between rates of change, not headcounts.</p>
   </div>
   <figure class="chapter-fig card">
     <figcaption>Forecasts to 2031-32 against building capacity</figcaption>
@@ -213,13 +213,13 @@ wide: true
 </div>
 
 <h3 id="k5-and-6-8">K-5 and 6-8: actual enrollment and forecasts</h3>
-<p class="note">Kofron is rescaled to the district's 2021-22 counts and McKibben to its 2024-25 counts. McKibben's K-5 forecast runs higher because it expected more young families to move in. The Thrive65 update starts from this fall's count.</p>
+<p class="note">Kofron is rescaled to the district's 2021-22 counts and McKibben to its 2024-25 counts. Neither study reports District 65 enrollment. Kofron counts every school-age child living inside the boundary, including children in private, parochial and home school; McKibben's totals include Park School, the Rice Children's Center and special education students placed outside the district. Both are shown scaled to the district's own counts, so the comparison is between rates of change, not headcounts. McKibben's K-5 forecast runs higher because it expected more young families to move in. The Thrive65 update starts from this fall's count.</p>
 <div class="card">
   <div id="cmp" data-draw="cmp" style="min-height:420px"></div>
 </div>
 
 <h3 id="forecast-accuracy">How close each forecast came</h3>
-<p class="note">"Miss" is the forecast minus the actual count, as a share of the actual; positive means the forecast was too high. Average miss is the average size of the yearly misses, ignoring direction.</p>
+<p class="note">"Miss" is the forecast minus the actual count, as a share of the actual; positive means the forecast was too high. Average miss is the average size of the yearly misses, ignoring direction. The 2031-32 columns are each study's rate of change carried onto the district's counts, not figures either study published.</p>
 <div class="card tw">
 <table id="accuracy-table">
   <thead><tr><th>Forecast (middle series)</th><th>Years checked</th><th>K-5: average miss</th><th>K-5: miss in 2026-27</th><th>6-8: average miss</th><th>6-8: miss in 2026-27</th><th>K-5 in 2031-32</th><th>6-8 in 2031-32</th></tr></thead>
@@ -233,6 +233,7 @@ wide: true
   <ul>
     <li>Kofron is the ES65 Geodemographic Study by Charles Kofron (final revision March 3, 2022). It projected resident students by 2021 attendance area through 2031-32 in four series: high, middle, low, and a "snapshot" series assuming pandemic-era losses continued.</li>
     <li>McKibben is the Evanston-Skokie School District 65 Demographic Study Report by McKibben Demographic Consulting LLC (November 18, 2024), summarized for the board in the district's Feb. 10, 2025 memo. Its enrollment forecast (Appendix D) counts Park, Rice and separately counted special education students, so this page scales it to the district's 2024-25 counts without those students (K-5 3,728, 6-8 2,032, from the 2024-25 Opening of Schools report) and compares percentage change.</li>
+    <li>Rescaling is needed because neither study's published totals are District 65 enrollment counts. Kofron's are rolled up to cover every school-age child living inside the boundary, including children who attend private, parochial or home school; the district's 2024 McKibben memo says so directly. McKibben's own forecast nets private and home school attendance out and is an enrollment series, but its totals still include Park School, the Rice Children's Center and special education students placed outside the district: its 2024-25 row reads 5,922 against the district's 5,783. Because a series rescaled by a constant keeps the same year-over-year ratios, percentage change is unaffected by either difference, and no figure attributed to a study here is a headcount that study published.</li>
     <li>Actual enrollment 2012-13 to 2025-26 comes from Thrive65's compilation of the District 65 Opening of Schools reports (K-8, excluding Park School and the Rice Education Center). Fall 2026 comes from the district's 2026-27 enrollment and demographics table including permissive transfers. Its K-8 total (5,408) is two more than the district's October 1 count (5,406).</li>
     <li>Special education students placed outside the district or receiving only evaluation or services are left out of the school counts used here. Reports before 2022 left them out too (36 to 47 outplaced students a year). The district's original 2022-23 to 2024-25 reports included them, but its later reports restate those years without them, and this page uses the restated figures.</li>
     <li>Grade-by-grade counts for fall 2020 to 2025 come from the state's Illinois Report Card. They run about 20 to 35 students above the district's own counts in recent years.</li>
