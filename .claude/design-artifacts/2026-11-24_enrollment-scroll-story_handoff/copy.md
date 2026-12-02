@@ -107,13 +107,13 @@ Legend: Kofron study data and trend · Cook County birth records · Assumed rang
 
 ## 8. `ch-forecast`: The district's own study saw this coming
 
-The 2022 Kofron study, done for the district's facilities planning, forecast {s-kmid} students for this fall. The actual count was {s-now}.
+The 2022 Kofron study, done for the district's facilities planning, forecast a {s-kmid-pct} decline by this fall. Enrollment fell {s-now-pct}, from {s-base} in 2021-22 to {s-now} this fall.
 
 It pointed to births falling steadily since 2010 and fewer young families moving in. The 2024 McKibben study expected more young families and is running a little high.
 
 Split into grades K-5 and 6-8, Kofron's middle forecast has stayed within a few percent of actual enrollment in both. That comparison is at the foot of the page.
 
-Source: Kofron, ES65 Geodemographic Study (2022); McKibben Demographic Consulting (2024); both scaled to district counts.
+Source: Kofron, ES65 Geodemographic Study (2022); McKibben Demographic Consulting (2024). Neither study reports District 65 enrollment. Kofron counts every school-age child living inside the boundary, including children in private, parochial and home school; McKibben's totals include Park School, the Rice Children's Center and special education students placed outside the district. Both are shown scaled to the district's own counts, so the comparison is between rates of change, not headcounts.
 
 Figure title: K-8 enrollment: actual and forecasts
 Legend: Actual · Kofron middle (shaded: low to high) · McKibben
@@ -122,11 +122,11 @@ Legend: Actual · Kofron middle (shaded: low to high) · McKibben
 
 ## 9. `ch-ahead`: What comes next
 
-Both studies expect about 4,500 to 5,300 K-8 students by 2031-32. Thrive65's update of Kofron's method, starting from this fall's actual count, points to about {s-t65} ({s-t65r}). Using the district's capacity method, today's buildings hold about 8,150 students, and about 7,200 after the two proposed closures.
+Carried onto the district's enrollment base, the two studies point to about 4,500 to 5,300 K-8 students by 2031-32. Thrive65's update of Kofron's method, starting from this fall's actual count, points to about {s-t65} ({s-t65r}). Using the district's capacity method, today's buildings hold about 8,150 students, and about 7,200 after the two proposed closures.
 
 The Thrive65 update uses county birth records for each kindergarten class. It assumes births hold at the 2023 level, so if they keep falling, enrollment will land nearer the low end.
 
-Source: Kofron rescaled to the district's 2021-22 count; McKibben rescaled to its 2024-25 count.
+Source: Kofron rescaled to the district's 2021-22 count; McKibben rescaled to its 2024-25 count. Neither study reports District 65 enrollment. Kofron counts every school-age child living inside the boundary, including children in private, parochial and home school; McKibben's totals include Park School, the Rice Children's Center and special education students placed outside the district. Both are shown scaled to the district's own counts, so the comparison is between rates of change, not headcounts.
 
 Figure title: Forecasts to 2031-32 against building capacity
 Legend: Actual · Kofron middle · McKibben · Thrive65 update (shaded: low to high) · Building capacity
@@ -195,7 +195,9 @@ Keep the site's existing, more detailed list in `analysis/enrollment.md` (summar
 | nb-*, ck-* | peer stats | nearby calcs | same names |
 | s-sincek | about 190 | sum over current classes of (kindergarten size − now) | `cv-sincek` |
 | s-k / s-8 | 529 / this fall's 8th grade | `district_grades` 2026-27 | `t-k`, `t-8` |
-| s-kmid | Kofron middle for 2026-27 (5,411) | `district_trend` | `hl-mid` |
+| s-kmid-pct | Kofron middle decline, 2021-22 to 2026-27 (15.36%; rescaled 5,411 vs. base 6,393). Never show the 5,411 headcount as Kofron's | `district_trend` | `hl-mid-pct` |
+| s-now-pct | Actual decline, 2021-22 to 2026-27 (15.41%) | `district_trend` | `hl-actual-pct` |
+| s-base | 2021-22 actual (6,393) | `district_trend` | `hl-base` |
 | s-t65 / s-t65r | about 4,330 (range 4,000 to 4,720) | `district_trend` 2031-32 `t65_*`, rounded to 10 | new: see reference-charts.js |
 | s-priv | about 940 | last `private_k8` row, rounded to 10 | `pv-last` |
 | s-gap / s-gap2 | about 3,800 / about 2,900 | capacity − 2031-32 `t65_mid`, rounded to 100 | new: see reference-charts.js |

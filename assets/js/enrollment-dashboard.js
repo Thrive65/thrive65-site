@@ -120,6 +120,19 @@ const txt = (el, v, f) => { el.textContent = v === null || Number.isNaN(v) ? 'â€
 dash.draw('hl-actual', (el) => txt(el, cell('district_trend', '2026-27', 'actual'), d65.fmt));
 dash.draw('t-peak', (el) => txt(el, cell('district_trend', '2016-17', 'actual'), d65.fmt));
 dash.draw('hl-mid', (el) => txt(el, cell('district_trend', '2026-27', 'kofron_mid'), d65.fmt));
+// Kofron's accuracy as percent change from the 2021-22 base. Rescaling by a
+// constant leaves this ratio equal to Kofron's own, so it is safe to attribute
+// to him; the rescaled headcount is not. Two decimals: at one, both round to
+// 15.4% and the near-miss reads as a rounding artifact.
+const declineFromBase = (field) => {
+  const base = cell('district_trend', '2021-22', 'actual');
+  const v = cell('district_trend', '2026-27', field);
+  return base === null || v === null ? null : (1 - v / base) * 100;
+};
+const pct2 = (v) => v.toFixed(2) + '%';
+dash.draw('hl-base', (el) => txt(el, cell('district_trend', '2021-22', 'actual'), d65.fmt));
+dash.draw('hl-mid-pct', (el) => txt(el, declineFromBase('kofron_mid'), pct2));
+dash.draw('hl-actual-pct', (el) => txt(el, declineFromBase('actual'), pct2));
 dash.draw('t-k', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === 'K' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('t-8', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === '8' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('hl-peakpct', (el) => {
