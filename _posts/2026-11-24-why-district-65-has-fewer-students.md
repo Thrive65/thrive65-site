@@ -44,13 +44,26 @@ wide: true
   <div class="chapter-text flow">
     <h2 id="ch-peers-title">Most nearby districts are shrinking too, though less</h2>
     <p>Among <span data-draw="nb-n">—</span> nearby suburban elementary districts, the median district's enrollment changed <span data-draw="nb-med">—</span> from 2018-19 to 2025-26, and only <span data-draw="nb-grew">—</span> grew. District 65's drop of <span data-draw="nb-d65">—</span> is the second steepest, behind only Avoca 37, a district of about 500 students. Each of the 13 peer districts District 65 cites lost a smaller share or grew; the closest was Joliet 86 at −19.7%.</p>
-    <p>Across Cook County, of <span data-draw="ck-n">—</span> elementary districts with at least 1,500 students, District 65 has the <span data-draw="ck-rank">—</span> steepest decline, behind <span data-draw="ck-ahead">—</span>.</p>
-    <p class="text-meta text-deemphasized">Source: Illinois Report Card, total enrollment including pre-K, 2018-19 and 2025-26. Peer districts are those named in the district's Dec. 2025 school-closure memo and Sept. 2026 financial sustainability presentation.</p>
+    <p>Looking beyond our neighbors to all <span data-draw="ck-n">—</span> Cook County elementary districts with at least 1,500 students, the median district's enrollment changed <span data-draw="ck-med">—</span>. District 65 has the <span data-draw="ck-rank">—</span> steepest decline, behind <span data-draw="ck-ahead">—</span>.</p>
+    <p class="text-meta text-deemphasized">Source: Illinois Report Card, total enrollment including pre-K, 2018-19 and 2025-26. The chart shows nearby districts and the peer districts named in the district's Dec. 2025 school-closure memo and Sept. 2026 financial sustainability presentation. The full Cook County ranking is in the table below the chart.</p>
   </div>
   <figure class="chapter-fig card">
     <figcaption>Change in enrollment, 2018-19 to 2025-26</figcaption>
     <div class="legend"><span><span class="box" style="opacity:1;width:12px" data-draw="lg-nb0"></span>District 65</span><span><span class="box" style="opacity:1;width:12px" data-draw="lg-nb2"></span>Chicago Public Schools</span><span><span class="box" style="opacity:1;width:12px" data-draw="lg-nb1"></span>Peer district cited by District 65</span><span><span class="box" style="opacity:1;width:12px;background:var(--cds-chart-muted)"></span>Nearby suburban district</span></div>
     <div class="chart tall" id="nearby-chart" data-draw="nearby-chart"></div>
+    <details id="ck-details" class="accordion">
+      <summary class="cluster"><span>All Cook County elementary districts with at least 1,500 students, ranked by change in enrollment</span><span class="accordion-icon" aria-hidden="true"></span></summary>
+      <div class="accordion-body">
+      <p class="note">Click a column heading to sort. ● marks districts also shown in the chart above.</p>
+      <div class="tw">
+      <table>
+        <thead><tr><th data-ck="rank">Rank</th><th data-ck="name">District</th><th data-ck="a">2018-19</th><th data-ck="b">2025-26</th><th data-ck="p">Change</th></tr></thead>
+        <tbody data-draw="ck-body"></tbody>
+      </table>
+      </div>
+      <p class="text-meta text-deemphasized">Illinois Report Card, total enrollment including pre-K, 2018-19 and 2025-26. Cook County elementary (K-8) districts with at least 1,500 students in 2018-19.</p>
+      </div>
+    </details>
   </figure>
 </section>
 
