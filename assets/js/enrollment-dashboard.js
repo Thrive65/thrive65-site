@@ -1197,3 +1197,39 @@ function capDraw(el) {
 }
 dash.draw('capmethods', capDraw);
 })();
+
+// Cook County ranking table and median, ported from the Thrive65 dashboard.
+(function () {
+window.ckSort = window.ckSort || { k: 'rank', d: 1 };
+function ckRows() {
+  const s = dash.data('il_districts'); if (s.status !== 'ok') return null;
+  const n = dash.data('nearby'); const shown = new Set(n.status === 'ok' ? n.data.map((r) => r.district) : []);
+  return s.data.filter((r) => r.county === 'Cook' && r.type === 'Elementary District' && +r.enr_2018_19 >= 1500)
+    .sort((a, b) => +a.pct_change - +b.pct_change)
+    .map((r, i) => ({ rank: i + 1, name: r.district === 'Evanston CCSD 65' ? 'District 65 (Evanston)' : r.district, d65: r.district === 'Evanston CCSD 65', a: +r.enr_2018_19, b: +r.enr_2025_26, p: +r.pct_change, shown: shown.has(r.district) }));
+}
+dash.draw('ck-med', (el) => {
+  const r = ckRows(); if (!r) { el.textContent = '—'; return; }
+  const p = r.map((d) => d.p).sort((a, b) => a - b), m = p.length % 2 ? p[(p.length - 1) / 2] : (p[p.length / 2 - 1] + p[p.length / 2]) / 2;
+  el.textContent = (m < 0 ? '−' : '+') + Math.abs(m).toFixed(1) + '%';
+});
+dash.draw('ck-body', (tb) => {
+  const rows = ckRows(); tb.replaceChildren(); if (!rows) return;
+  const st = window.ckSort;
+  rows.sort((x, y) => (st.k === 'name' ? x.name.localeCompare(y.name) : x[st.k] - y[st.k]) * st.d);
+  const pc = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    if (r.d65) { tr.style.fontWeight = '600'; tr.style.background = 'var(--tint)'; }
+    for (const v of [r.rank, (r.shown ? '● ' : '') + r.name, d65.fmt(r.a), d65.fmt(r.b), pc(r.p)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
+    tb.append(tr);
+  }
+  tb.closest('table').querySelectorAll('th[data-ck]').forEach((th) => th.setAttribute('aria-sort', th.dataset.ck === st.k ? (st.d === 1 ? 'ascending' : 'descending') : 'none'));
+});
+document.querySelectorAll('#ck-details th[data-ck]').forEach((th) => {
+  th.style.cursor = 'pointer'; th.tabIndex = 0;
+  const go = () => { const st = window.ckSort; if (st.k === th.dataset.ck) st.d = -st.d; else { st.k = th.dataset.ck; st.d = 1; } if (dash.redraw) dash.redraw(); else dash.draw('ck-body'); };
+  th.addEventListener('click', go);
+  th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+})();
