@@ -57,7 +57,7 @@ Foot section, in this order: each-school small multiples (`schools`), Kofron-by-
 Everything needed is already in `assets/data/enrollment/`. No new CSV is required.
 
 - `births.csv` already has the range columns `birth_pace` and `birth_kofron_slope` (kindergarten classes 2028-2031) and the chart uses them.
-- **Capacity** (new, used by chapters 9 and 10). From the district's Nov. 6, 2026 utilization table (https://resources.finalsite.net/images/v1793999411/district65net/jvpg6fw1yuufwph9z6h5/UtilizationNov6.pdf): **7,212 K-8 seats** with Dewey and Lincolnwood closed. Today's buildings add Dewey **556** and Lincolnwood **about 384**. Both are Thrive65 estimates using the district's method (see the project doc `D65_Enrollment_and_Capacity.md`), for **about 8,150** in all. King Arts (636) is included in both totals. Keep these as named constants in one place in the JS with a comment citing the table. They replace the old "about 7,500" figure everywhere. Search the page and JS for `7,500` / `7500` and remove every use.
+- **Capacity** (new, used by chapters 9 and 10). From the district's Nov. 6, 2026 utilization table (https://resources.finalsite.net/images/v1793999411/district65net/jvpg6fw1yuufwph9z6h5/UtilizationNov6.pdf): **7,212 K-8 seats** with Dewey and Lincolnwood closed. Today's buildings add Dewey **537** and Lincolnwood **about 384**, for **about 8,100** in all (8,133). Dewey's 537 is the district's own figure (2022 Cordogan Clark space study; Dec. 1, 2025 SDRP III board memo). Lincolnwood's 384 is a Thrive65 reconstruction from the district's StudioGC room list (20 counted classrooms less 4 for STEP and a clinician, times 24; plausible range 360 to 480; see the project doc `D65_Enrollment_and_Capacity.md`). Do not reintroduce the retired Thrive65 Dewey figure of 556, and do not describe Dewey's 537 as a Thrive65 estimate. King Arts (636) is included in both totals. Keep these as named constants in one place in the JS with a comment citing the table. They replace the old "about 7,500" figure everywhere. Search the page and JS for `7,500` / `7500` and remove every use.
 - Empty seats in 2031-32 = capacity − `district_trend` `t65_mid` for `2031-32` (4,326): about 3,800 (today's buildings, 53% full) and about 2,900 (after closures, 60% full). Compute these from the data. Don't hardcode the results.
 - "About 150 students who left in 2020-21 and are still K-8 age" is a fixed figure (about 150 of the 444; the rest are in high school or graduated). Keep it as a commented constant.
 - The 444 itself: grades 1-8 each fall compared with the grade below the year before, summed for fall 2020 (−209) and fall 2021 (−235). It is a net figure for any reason students left. The site's existing `change_summary` calc produces it.
@@ -79,7 +79,7 @@ Use `copy.md` word for word. Values in `{braces}` are filled by drawers. The tab
    - Every `{value}` shows a number, never "—".
    - The births chart shows the shaded range and the 578 / 531 / 482 labels.
    - The levers chart shows four bars with "Buildings about 53% full" and "about 60% full" inside the gray bars.
-   - The forecast chart shows two capacity lines labeled about 8,150 and about 7,200.
+   - The forecast chart shows two capacity lines labeled about 8,100 and about 7,200.
 8. Check the page in all display modes:
    - Dark mode, high contrast and 150% text size.
    - A narrow viewport.

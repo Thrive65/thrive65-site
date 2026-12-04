@@ -107,13 +107,15 @@ Legend: Kofron study data and trend · Cook County birth records · Assumed rang
 
 ## 8. `ch-forecast`: The district's own study saw this coming
 
-The 2022 Kofron study, done for the district's facilities planning, forecast {s-kmid} students for this fall. The actual count was {s-now}.
+The 2022 Kofron study, done for the district's facilities planning, forecast a {s-kpct} decline by this fall. Enrollment fell {s-apct}.
+
+(Superseded Dec. 2026: this line used to compare Kofron's 2026-27 headcount with the actual count. Kofron counts every school-age child inside the boundary, including private, parochial and home-school students, so his totals run about a thousand above District 65 enrollment. Compare rates of change from 2021-22 only, never his headcounts.)
 
 It pointed to births falling steadily since 2010 and fewer young families moving in. The 2024 McKibben study expected more young families and is running a little high.
 
 Split into grades K-5 and 6-8, Kofron's middle forecast has stayed within a few percent of actual enrollment in both. That comparison is at the foot of the page.
 
-Source: Kofron, ES65 Geodemographic Study (2022); McKibben Demographic Consulting (2024); both scaled to district counts.
+Source: Kofron, ES65 Geodemographic Study (2022); McKibben Demographic Consulting (2024). Neither study reports District 65 enrollment. Kofron counts every school-age child living inside the boundary, including children in private, parochial and home school — his Table 29 reads 7,411 for 2021-22, against the district's 6,393. McKibben's totals include Park School, the Rice Children's Center and special education students placed outside the district. Both are shown scaled to the district's own counts, so the comparison is between rates of change, not headcounts.
 
 Figure title: K-8 enrollment: actual and forecasts
 Legend: Actual · Kofron middle (shaded: low to high) · McKibben
@@ -122,7 +124,7 @@ Legend: Actual · Kofron middle (shaded: low to high) · McKibben
 
 ## 9. `ch-ahead`: What comes next
 
-Both studies expect about 4,500 to 5,300 K-8 students by 2031-32. Thrive65's update of Kofron's method, starting from this fall's actual count, points to about {s-t65} ({s-t65r}). Using the district's capacity method, today's buildings hold about 8,150 students, and about 7,200 after the two proposed closures.
+Carried onto the district's enrollment base, the two studies point to about 4,500 to 5,300 K-8 students by 2031-32. Thrive65's update of Kofron's method, starting from this fall's actual count, points to about {s-t65} ({s-t65r}). Using the district's capacity method, today's buildings hold about 8,100 students, and about 7,200 after the two proposed closures.
 
 The Thrive65 update uses county birth records for each kindergarten class. It assumes births hold at the 2023 level, so if they keep falling, enrollment will land nearer the low end.
 
@@ -130,7 +132,7 @@ Source: Kofron rescaled to the district's 2021-22 count; McKibben rescaled to it
 
 Figure title: Forecasts to 2031-32 against building capacity
 Legend: Actual · Kofron middle · McKibben · Thrive65 update (shaded: low to high) · Building capacity
-Chart labels on the two capacity lines: "Today's buildings: about 8,150 seats" and "After the two proposed closures: about 7,200"
+Chart labels on the two capacity lines: "Today's buildings: about 8,100 seats" and "After the two proposed closures: about 7,200"
 
 ---
 
@@ -142,7 +144,7 @@ Housing that young families can afford and programs that draw families from near
 
 Bringing families back is worth the effort, but it cannot fill that space on its own. Decisions about buildings should start from the expected number of students.
 
-Source: This chapter is Thrive65's view. Private schools: Illinois State Board of Education nonpublic enrollment reports, 2010-11 to 2025-26, and the National Center for Education Statistics Private School Survey, 1997-98 to 2017-18 (Evanston schools, years when all the larger schools reported). Students who left: net change in grade counts, fall 2020 and 2021. Empty seats: the district's building capacities from its Nov. 6, 2026 utilization table (7,212 K-8 seats after the proposed closures; about 8,150 with Dewey and Lincolnwood, using the district's method for those two schools) minus the Thrive65 middle projection for 2031-32. The district's capacity count leaves out STEP and RISE special education classrooms and their students.
+Source: This chapter is Thrive65's view. Private schools: Illinois State Board of Education nonpublic enrollment reports, 2010-11 to 2025-26, and the National Center for Education Statistics Private School Survey, 1997-98 to 2017-18 (Evanston schools, years when all the larger schools reported). Students who left: net change in grade counts, fall 2020 and 2021. Empty seats: the district's building capacities from its Nov. 6, 2026 utilization table (7,212 K-8 seats after the proposed closures; about 8,100 with Dewey and Lincolnwood, using the district's method for those two schools) minus the Thrive65 middle projection for 2031-32. The district's capacity count leaves out STEP and RISE special education classrooms and their students.
 
 Figure title: Students each possibility could add, next to the empty seats expected by 2031-32
 Bar labels: "Every private K-8 student in the boundary" · "Students who left in 2020-21, still K-8 age" · "Empty seats in 2031-32, today's buildings" · "Empty seats in 2031-32, after the two proposed closures". Inside each gray bar: "Buildings about N% full".
@@ -176,7 +178,7 @@ Kofron is rescaled to the district's 2021-22 counts and McKibben to its 2024-25 
 
 ### Sources and cautions (accordion)
 Keep the site's existing, more detailed list in `analysis/enrollment.md` (summary "Definitions, sources and cautions"), with these changes:
-- **Add:** "Building capacity: District 65 utilization table, Nov. 6, 2026 (7,212 K-8 seats with Dewey and Lincolnwood closed). Dewey (556) and Lincolnwood (about 384) are Thrive65 estimates using the district's method. The district's count leaves out STEP and RISE classrooms and their students."
+- **Add:** "Building capacity: District 65 utilization table, Nov. 6, 2026 (7,212 K-8 seats with Dewey and Lincolnwood closed). The district publishes no current-method capacity for either closing school. Dewey (537) is the district's own figure, from the 2022 Cordogan Clark study and the December 2025 board memo; Lincolnwood (384) is a Thrive65 reconstruction, within a 360 to 480 range. The district's count leaves out STEP and RISE classrooms and their students."
 - **Private schools entry, add:** "Longer-run figures (2010-11 to 2014-15 state reports, and the National Center for Education Statistics Private School Survey from 1997-98) are used only for the range quoted in the last chapter. The 2010-11 and 2012-13 state reports each miss one school."
 - **Add:** "Students lost in fall 2020 and 2021 and the comparison of classes with their kindergarten size are net figures from grade counts, not individual student records."
 - **Remove** the "Feeder patterns" entry if the feeder chart is gone.
@@ -195,7 +197,7 @@ Keep the site's existing, more detailed list in `analysis/enrollment.md` (summar
 | nb-*, ck-* | peer stats | nearby calcs | same names |
 | s-sincek | about 190 | sum over current classes of (kindergarten size − now) | `cv-sincek` |
 | s-k / s-8 | 529 / this fall's 8th grade | `district_grades` 2026-27 | `t-k`, `t-8` |
-| s-kmid | Kofron middle for 2026-27 (5,411) | `district_trend` | `hl-mid` |
+| s-kpct / s-apct | "15.36%" / "15.41%" | % decline 2021-22 → 2026-27, Kofron middle and actual (`district_trend`) | `hl-kpct`, `hl-apct` (replaced the retired `hl-mid` headcount binding) |
 | s-t65 / s-t65r | about 4,330 (range 4,000 to 4,720) | `district_trend` 2031-32 `t65_*`, rounded to 10 | new: see reference-charts.js |
 | s-priv | about 940 | last `private_k8` row, rounded to 10 | `pv-last` |
 | s-gap / s-gap2 | about 3,800 / about 2,900 | capacity − 2031-32 `t65_mid`, rounded to 100 | new: see reference-charts.js |
