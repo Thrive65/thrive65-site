@@ -19,9 +19,11 @@ const svgFor = (el, W, H, label) => d3.select(el).append('svg').attr('width', '1
 
 // ---- Capacity (district Nov. 6, 2026 utilization table) -------------------
 // 7,212 K-8 seats with Dewey and Lincolnwood closed (King Arts included).
-// Today's buildings add Dewey (556) and Lincolnwood (about 384), Thrive65
-// estimates using the district's method. Replaces the old 7,500 figure.
-const CAP_PLAN = 7212, CAP_NOW = 7212 + 556 + 384;
+// Today's buildings add Dewey (537) and Lincolnwood (about 384). Dewey's 537 is
+// the district's own figure (2022 Cordogan Clark study, Dec. 2025 board memo);
+// Lincolnwood's 384 is a Thrive65 reconstruction (20 counted classrooms less 4
+// for STEP and a clinician, x 24; range 360-480). Replaces the old 7,500 figure.
+const CAP_PLAN = 7212, CAP_NOW = 7212 + 537 + 384;
 // Of the 444 students lost in fall 2020-21, about 150 are still K-8 age.
 const LEFT_STILL_K8 = 150;
 const gap2031 = (cap) => { const t = trendVal('2031-32', 't65_mid'); return t === null ? null : cap - t; };
@@ -119,7 +121,7 @@ function forecastChart(el, ahead) {
     const band = rows.filter((r) => r.lo !== null);
     f.svg.append('path').datum(band).attr('d', d3.area().x((r) => f.x(r.year)).y0((r) => f.y(r.lo)).y1((r) => f.y(r.hi))).style('fill', dash.colors[0]).style('opacity', 0.13);
   } else {
-    for (const [cap, label] of [[CAP_NOW, "Today's buildings: about 8,150 seats"], [CAP_PLAN, 'After the two proposed closures: about 7,200']]) {
+    for (const [cap, label] of [[CAP_NOW, "Today's buildings: about 8,100 seats"], [CAP_PLAN, 'After the two proposed closures: about 7,200']]) {
       f.svg.append('line').attr('x1', f.x.range()[0]).attr('x2', f.x.range()[1]).attr('y1', f.y(cap)).attr('y2', f.y(cap)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '2 3');
       f.svg.append('text').attr('x', f.x.range()[1]).attr('y', f.y(cap) - 6).attr('text-anchor', 'end').text(label);
     }
