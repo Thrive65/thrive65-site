@@ -119,7 +119,20 @@ function cellWhere(id, pred, field) {
 const txt = (el, v, f) => { el.textContent = v === null || Number.isNaN(v) ? '—' : f(v); };
 dash.draw('hl-actual', (el) => txt(el, cell('district_trend', '2026-27', 'actual'), d65.fmt));
 dash.draw('t-peak', (el) => txt(el, cell('district_trend', '2016-17', 'actual'), d65.fmt));
-dash.draw('hl-mid', (el) => txt(el, cell('district_trend', '2026-27', 'kofron_mid'), d65.fmt));
+// Neither study publishes a District 65 enrollment count. Kofron's totals cover every
+// school-age child living inside the boundary, private and home school included (his
+// Table 29 reads 7,411 for 2021-22 against the district's 6,393); McKibben's include
+// Park, Rice and outplaced special education students. So state the accuracy claim as
+// percentage change from 2021-22, which the rescaling leaves untouched: our kofron_mid
+// is 6,393 x (his 2026-27 / his 2021-22), so dividing back returns his own ratio.
+const pctFrom21 = (field) => {
+  const base = cell('district_trend', '2021-22', 'actual');
+  const v = cell('district_trend', '2026-27', field);
+  return base === null || v === null ? null : (v / base - 1) * 100;
+};
+const pct2 = (v) => Math.abs(v).toFixed(2) + '%';
+dash.draw('hl-kpct', (el) => txt(el, pctFrom21('kofron_mid'), pct2));
+dash.draw('hl-apct', (el) => txt(el, pctFrom21('actual'), pct2));
 dash.draw('t-k', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === 'K' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('t-8', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === '8' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('hl-peakpct', (el) => {
@@ -861,10 +874,13 @@ const svgFor = (el, W, H, label) => d3.select(el).append('svg').attr('width', '1
 
 // ---- Capacity (district Nov. 6, 2026 utilization table) -------------------
 // 7,212 K-8 seats with Dewey and Lincolnwood closed (King Arts included).
-// Today's buildings add Dewey (556) and Lincolnwood (about 384), Thrive65
-// estimates using the district's method. These are the only capacity figures
-// on the page.
-const CAP_PLAN = 7212, CAP_NOW = 7212 + 556 + 384;
+// Today's buildings add Dewey (537) and Lincolnwood (about 384). The district
+// publishes no current-method capacity for either. Dewey's 537 is the district's
+// own figure, from the 2022 Cordogan Clark study and the December 2025 board memo;
+// Lincolnwood's 384 is a Thrive65 reconstruction (20 counted classrooms less 4 for
+// STEP and a clinician), within a 360-480 range. These are the only capacity
+// figures on the page.
+const CAP_PLAN = 7212, CAP_NOW = 7212 + 537 + 384;
 // Of the 444 students lost (net) in fall 2020 and 2021, about 150 are still
 // K-8 age; the rest are in high school or have graduated. A fixed figure.
 const LEFT_STILL_K8 = 150;
@@ -962,7 +978,7 @@ function forecastChart(el, ahead) {
     const band = rows.filter((r) => r.lo !== null);
     f.svg.append('path').datum(band).attr('d', d3.area().x((r) => f.x(r.year)).y0((r) => f.y(r.lo)).y1((r) => f.y(r.hi))).style('fill', dash.colors[0]).style('opacity', 0.13);
   } else {
-    for (const [cap, label] of [[CAP_NOW, "Today's buildings: about 8,150 seats"], [CAP_PLAN, 'After the two proposed closures: about 7,200']]) {
+    for (const [cap, label] of [[CAP_NOW, "Today's buildings: about 8,100 seats"], [CAP_PLAN, 'After the two proposed closures: about 7,200']]) {
       f.svg.append('line').attr('x1', f.x.range()[0]).attr('x2', f.x.range()[1]).attr('y1', f.y(cap)).attr('y2', f.y(cap)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '2 3');
       f.svg.append('text').attr('x', f.x.range()[1]).attr('y', f.y(cap) - 6).attr('text-anchor', 'end').text(label);
     }
