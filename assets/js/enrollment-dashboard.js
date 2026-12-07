@@ -120,20 +120,20 @@ function cellWhere(id, pred, field) {
 const txt = (el, v, f) => { el.textContent = v === null || Number.isNaN(v) ? '—' : f(v); };
 dash.draw('hl-actual', (el) => txt(el, cell('district_trend', '2026-27', 'actual'), d65.fmt));
 dash.draw('t-peak', (el) => txt(el, cell('district_trend', '2016-17', 'actual'), d65.fmt));
-dash.draw('hl-mid', (el) => txt(el, cell('district_trend', '2026-27', 'kofron_mid'), d65.fmt));
-// Kofron's accuracy as percent change from the 2021-22 base. Rescaling by a
-// constant leaves this ratio equal to Kofron's own, so it is safe to attribute
-// to him; the rescaled headcount is not. Two decimals: at one, both round to
-// 15.4% and the near-miss reads as a rounding artifact.
-const declineFromBase = (field) => {
+// Neither study publishes a District 65 enrollment count. Kofron's totals cover every
+// school-age child living inside the boundary, private and home school included (his
+// Table 29 reads 7,411 for 2021-22 against the district's 6,393); McKibben's include
+// Park, Rice and outplaced special education students. So state the accuracy claim as
+// percentage change from 2021-22, which the rescaling leaves untouched: our kofron_mid
+// is 6,393 x (his 2026-27 / his 2021-22), so dividing back returns his own ratio.
+const pctFrom21 = (field) => {
   const base = cell('district_trend', '2021-22', 'actual');
   const v = cell('district_trend', '2026-27', field);
-  return base === null || v === null ? null : (1 - v / base) * 100;
+  return base === null || v === null ? null : (v / base - 1) * 100;
 };
-const pct2 = (v) => v.toFixed(2) + '%';
-dash.draw('hl-base', (el) => txt(el, cell('district_trend', '2021-22', 'actual'), d65.fmt));
-dash.draw('hl-mid-pct', (el) => txt(el, declineFromBase('kofron_mid'), pct2));
-dash.draw('hl-actual-pct', (el) => txt(el, declineFromBase('actual'), pct2));
+const pct2 = (v) => Math.abs(v).toFixed(2) + '%';
+dash.draw('hl-kpct', (el) => txt(el, pctFrom21('kofron_mid'), pct2));
+dash.draw('hl-apct', (el) => txt(el, pctFrom21('actual'), pct2));
 dash.draw('t-k', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === 'K' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('t-8', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === '8' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('hl-peakpct', (el) => {
@@ -889,11 +889,12 @@ const svgFor = (el, W, H, label) => d3.select(el).append('svg').attr('width', '1
 
 // ---- Capacity (district Nov. 6, 2026 utilization table) -------------------
 // 7,212 K-8 seats with Dewey and Lincolnwood closed (King Arts included).
-// Today's buildings add Dewey 537 (its square-foot capacity in the 2022
-// Cordogan Clark study and the Dec. 2025 board memo) and Lincolnwood 384 (20
-// counted classrooms less 4 for STEP and a clinician, x 24). Depending on how
-// the district's classroom set-asides are applied, the pair puts today's
-// buildings between about 8,100 and 8,250 seats.
+// Today's buildings add Dewey (537) and Lincolnwood (about 384). The district
+// publishes no current-method capacity for either. Dewey's 537 is the district's
+// own figure, from the 2022 Cordogan Clark study and the December 2025 board memo;
+// Lincolnwood's 384 is a Thrive65 reconstruction (20 counted classrooms less 4 for
+// STEP and a clinician), within a 360-480 range. These are the only capacity
+// figures on the page.
 const CAP_PLAN = 7212, CAP_NOW = 7212 + 537 + 384;
 // Of the 444 students lost (net) in fall 2020 and 2021, about 150 are still
 // K-8 age; the rest are in high school or have graduated. A fixed figure.
@@ -1094,7 +1095,7 @@ function capDraw(el) {
     const seen = caps.filter((v) => v !== null);
     return {
       school: r.school, level: r.level, note: r.note || '', st, caps, utils: caps.map(u),
-      est: est, estLo: eLo, estHi: eHi,
+      est: est, estLo: eLo, estHi: eHi, estDistrict: r.est_basis === 'district',
       estU: u(est), estULo: u(eHi), estUHi: u(eLo),
       spread: seen.length > 1 ? d3.max(seen) - d3.min(seen) : 0
     };
@@ -1118,7 +1119,7 @@ function capDraw(el) {
     w.append(sw, document.createTextNode(text)); bar.append(w);
   };
   VINT.forEach(([, name], i) => dot('background:' + dash.colors[i], name));
-  dot('background:var(--color-panel);border:2px solid ' + EST_COLOR, 'Thrive65 estimate (no district figure)');
+  dot('background:var(--color-panel);border:2px solid ' + EST_COLOR, 'Capacity used on this page (no current district figure)');
   el.append(bar);
 
   const box = document.createElement('div'); box.className = 'chart'; box.style.minHeight = '440px'; el.append(box);
@@ -1130,8 +1131,8 @@ function capDraw(el) {
   const y = d3.scaleBand(rows.map((r) => r.school), [m.t, H - m.b]).padding(0.35);
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H)
     .attr('role', 'img').attr('aria-label', seats
-      ? 'Published building capacity for each District 65 school under four counts of the same rooms, 2022 to 2026, with Thrive65 estimates for the two schools the district no longer counts'
-      : 'How full each District 65 school is this fall, worked out under four different capacity counts, with Thrive65 estimates for the two schools the district no longer counts');
+      ? 'Published building capacity for each District 65 school under four counts of the same rooms, 2022 to 2026, with the capacity this page uses for the two schools the district no longer counts'
+      : 'How full each District 65 school is this fall, worked out under four different capacity counts, with the capacity this page uses for the two schools the district no longer counts');
   svg.append('g').attr('class', 'grid').selectAll('line').data(x.ticks(6)).join('line')
     .attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
   svg.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
@@ -1168,7 +1169,7 @@ function capDraw(el) {
     const cur = series[3];
     const lab = cur !== null
       ? (seats ? d65.fmt(cur) : cur + '%')
-      : (est !== null ? (seats ? d65.fmt(est) : est + '%') + ' est.' : '—');
+      : (est !== null ? (seats ? d65.fmt(est) : est + '%') + (r.estDistrict ? '' : ' est.') : '—');
     svg.append('text').attr('x', W - m.r + 8).attr('y', cy(r) + 4)
       .style('fill', cur === null ? 'var(--color-fg-muted)' : 'var(--color-fg)').text(lab);
   }
@@ -1185,7 +1186,7 @@ function capDraw(el) {
       if (r.est !== null) {
         const rng = (r.estLo !== null && r.estHi !== null && r.estLo !== r.estHi)
           ? ' (range ' + d65.fmt(r.estLo) + '–' + d65.fmt(r.estHi) + ' seats, ' + r.estULo + '–' + r.estUHi + '% full)' : '';
-        L.push('Thrive65 estimate: ' + d65.fmt(r.est) + ' seats, ' + r.estU + '% full' + rng);
+        L.push((r.estDistrict ? "District's figure, used on this page: " : 'Thrive65 estimate: ') + d65.fmt(r.est) + ' seats, ' + r.estU + '% full' + rng);
       }
       if (r.st) L.push('Students this fall: ' + d65.fmt(r.st));
       if (r.spread) L.push('Widest gap between district counts: ' + d65.fmt(r.spread) + ' seats');

@@ -1,15 +1,15 @@
-school,level,cordogan_clark_2022,sdrp_sept_2025,sdrp_dec_2025,district_nov_2026,t65_est,t65_low,t65_high,students_2026,note
-Dawes,Elementary,501,432,432,552,,,,284,
-Dewey,Elementary,537,576,537,,537,537,537,314,"No current-method capacity published; the plan closes this school. Thrive65 estimate uses its square-foot capacity, published in 2022 and again in Dec. 2025"
-Foster,Elementary,600,576,576,576,,,,353,
-Lincoln,Elementary,642,576,576,624,,,,330,STEP classrooms and students set aside
-Lincolnwood,Elementary,508,432,407,,384,360,480,307,"No current-method capacity published; the plan closes this school. Thrive65 estimate is 20 counted classrooms less 4 for STEP and a clinician, x 24; the range covers deducting an arts room as well (360) and deducting nothing (480)"
-Oakton,Elementary,467,576,467,514,,,,366,
-Orrington,Elementary,464,432,432,360,,,,247,The Nov. 2026 figure sets aside STEP classrooms arriving in fall 2027; this fall the school has no STEP program
-Walker,Elementary,467,432,432,432,,,,318,
-Washington,Elementary,626,530,530,576,,,,367,STEP set aside; two classrooms added to the count in October 2026
-Willard,Elementary,533,576,533,512,,,,271,
-King Arts,Magnet,653,651,651,636,,,,443,RISE classrooms set aside
-Chute,Middle,792,792,792,818,,,,588,
-Haven,Middle,937,936,936,1008,,,,601,
-Nichols,Middle,705,705,705,604,,,,570,
+school,level,cordogan_clark_2022,sdrp_sept_2025,sdrp_dec_2025,district_nov_2026,t65_est,t65_low,t65_high,est_basis,students_2026,note
+Dawes,Elementary,501,432,432,552,,,,,284,
+Dewey,Elementary,537,576,537,,537,537,537,district,314,"No current-method capacity published; the plan closes this school. This page uses the district's own 537, its square-foot capacity in the 2022 Cordogan Clark study and the Dec. 2025 board memo"
+Foster,Elementary,600,576,576,576,,,,,353,
+Lincoln,Elementary,642,576,576,624,,,,,330,STEP classrooms and students set aside
+Lincolnwood,Elementary,508,432,407,,384,360,480,thrive65,307,"No current-method capacity published; the plan closes this school. Thrive65 reconstruction: 20 counted classrooms less 4 for STEP and a clinician, x 24; the range covers deducting an arts room as well (360) and deducting nothing (480)"
+Oakton,Elementary,467,576,467,514,,,,,366,
+Orrington,Elementary,464,432,432,360,,,,,247,The Nov. 2026 figure sets aside STEP classrooms arriving in fall 2027; this fall the school has no STEP program
+Walker,Elementary,467,432,432,432,,,,,318,
+Washington,Elementary,626,530,530,576,,,,,367,STEP set aside; two classrooms added to the count in October 2026
+Willard,Elementary,533,576,533,512,,,,,271,
+King Arts,Magnet,653,651,651,636,,,,,443,RISE classrooms set aside
+Chute,Middle,792,792,792,818,,,,,588,
+Haven,Middle,937,936,936,1008,,,,,601,
+Nichols,Middle,705,705,705,604,,,,,570,
