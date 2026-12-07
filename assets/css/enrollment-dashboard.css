@@ -59,6 +59,9 @@
 #enrollment-dashboard td.neg { color: var(--bloom); }
 #enrollment-dashboard td.pos { color: #009E73; }
 #enrollment-dashboard tr.sep td { border-top: 2px solid var(--line); }
+/* Cook County ranking: the label is the District column, not the first (Rank). */
+#enrollment-dashboard #ck-details :is(th, td):first-child { background: none; font-weight: inherit; width: 1%; text-align: right; }
+#enrollment-dashboard #ck-details :is(th, td):nth-child(2) { text-align: left; }
 #enrollment-dashboard .nat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--space-m); }
 #enrollment-dashboard .nat-t { font-size: var(--step--1); font-weight: 600; margin-block-end: 4px; }
 #enrollment-dashboard details li { margin-block-end: 6px; max-inline-size: 62em; }

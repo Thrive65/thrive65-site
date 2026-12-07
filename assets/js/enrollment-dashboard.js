@@ -21,6 +21,7 @@ window.dash = (function () {
     area_density: 'area_density.csv',
     area_geometry: 'area_geometry.csv',
     private_k8: 'private_k8.csv',
+    capacity: 'capacity_methods.csv',
     eths_feeder: 'eths_feeder.csv',
     births: 'births.csv'
   };
@@ -119,7 +120,20 @@ function cellWhere(id, pred, field) {
 const txt = (el, v, f) => { el.textContent = v === null || Number.isNaN(v) ? '—' : f(v); };
 dash.draw('hl-actual', (el) => txt(el, cell('district_trend', '2026-27', 'actual'), d65.fmt));
 dash.draw('t-peak', (el) => txt(el, cell('district_trend', '2016-17', 'actual'), d65.fmt));
-dash.draw('hl-mid', (el) => txt(el, cell('district_trend', '2026-27', 'kofron_mid'), d65.fmt));
+// Neither study publishes a District 65 enrollment count. Kofron's totals cover every
+// school-age child living inside the boundary, private and home school included (his
+// Table 29 reads 7,411 for 2021-22 against the district's 6,393); McKibben's include
+// Park, Rice and outplaced special education students. So state the accuracy claim as
+// percentage change from 2021-22, which the rescaling leaves untouched: our kofron_mid
+// is 6,393 x (his 2026-27 / his 2021-22), so dividing back returns his own ratio.
+const pctFrom21 = (field) => {
+  const base = cell('district_trend', '2021-22', 'actual');
+  const v = cell('district_trend', '2026-27', field);
+  return base === null || v === null ? null : (v / base - 1) * 100;
+};
+const pct2 = (v) => Math.abs(v).toFixed(2) + '%';
+dash.draw('hl-kpct', (el) => txt(el, pctFrom21('kofron_mid'), pct2));
+dash.draw('hl-apct', (el) => txt(el, pctFrom21('actual'), pct2));
 dash.draw('t-k', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === 'K' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('t-8', (el) => txt(el, cellWhere('district_grades', (r) => r.grade === '8' && r.year === '2026-27', 'students'), d65.fmt));
 dash.draw('hl-peakpct', (el) => {
@@ -714,11 +728,14 @@ dash.draw('s-drop', (el) => {
   const v = get('2016-17') - get('2026-27');
   el.textContent = isNaN(v) ? '—' : 'about ' + d65.fmt(Math.round(v / 10) * 10);
 });
+// Last year with a published private figure (the newest District 65 year
+// can run ahead of the state's private report).
+const lastPrivate = d65.lastPrivate = (rows) => rows.slice().reverse().find((r) => d65.num(r.private_k8) !== null) || null;
 dash.draw('pv-last', (el) => {
   const s = dash.data('private_k8');
   if (s.status !== 'ok') { el.textContent = '—'; return; }
-  const r = s.data[s.data.length - 1];
-  el.textContent = d65.fmt(Math.round(+r.private_k8 / 10) * 10);
+  const r = lastPrivate(s.data);
+  el.textContent = r ? d65.fmt(Math.round(+r.private_k8 / 10) * 10) : '—';
 });
 dash.draw('lg-pv0', (el) => { el.style.borderTopColor = dash.colors[0]; });
 dash.draw('lg-pv1', (el) => { el.style.borderTopColor = dash.colors[1]; });
@@ -726,36 +743,47 @@ dash.draw('private-chart', (el) => {
   const s = dash.data('private_k8');
   if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Failed to load' : '—'; return; }
   el.replaceChildren();
-  const rows = s.data.map((r) => ({ year: r.year, d: +r.d65_k8, p: +r.private_k8, gap: +r.private_incomplete === 1 }));
-  const W = el.clientWidth || 600, H = 300, m = { t: 14, r: 175, b: 28, l: 48 };
+  const n = d65.num;
+  const rows = s.data.map((r) => ({ year: r.year, d: n(r.d65_k8), p: n(r.private_k8), gap: +r.private_incomplete === 1 }));
+  const W = el.clientWidth || 600, H = 300, m = { t: 14, r: 240, b: 28, l: 48 };
   const x = d3.scalePoint(rows.map((r) => r.year), [m.l, W - m.r]);
   const y = d3.scaleLinear([0, 8000], [H - m.b, m.t]);
-  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'District 65 and private school K-8 enrollment inside the district boundary, 2015-16 to 2025-26');
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'District 65 and private school K-8 enrollment inside the district boundary, 2010-11 to 2026-27');
   svg.append('g').attr('class', 'grid').selectAll('line').data([0, 2000, 4000, 6000, 8000]).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0, 2000, 4000, 6000, 8000]).tickFormat(d3.format(',')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.year).filter((_, i) => i % 2 === 0)).tickSizeOuter(0));
   const line = (f, def) => d3.line().defined(def || (() => true)).x((r) => x(r.year)).y((r) => y(f(r)));
-  svg.append('path').datum(rows).attr('d', line((r) => r.d)).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2.5);
-  const gi = rows.findIndex((r) => r.gap);
-  const after = rows.filter((_, i) => gi < 0 || i > gi);
-  svg.append('path').datum(after).attr('d', line((r) => r.p)).attr('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2.5);
-  if (gi > 0) {
-    svg.append('path').datum([rows[gi - 1], rows[gi + 1]]).attr('d', line((r) => r.p)).attr('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2).attr('stroke-dasharray', '2 4');
-    svg.append('circle').attr('cx', x(rows[gi - 1].year)).attr('cy', y(rows[gi - 1].p)).attr('r', 3.5).style('fill', dash.colors[1]);
-    svg.append('circle').attr('cx', x(rows[gi].year)).attr('cy', y(rows[gi].p)).attr('r', 4).style('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2);
+  svg.append('path').datum(rows).attr('d', line((r) => r.d, (r) => r.d !== null)).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2.5);
+  // Private: a dotted bridge through the complete years first, so it shows only
+  // where an incomplete year breaks the solid line; then the solid line; then an
+  // open circle at each incomplete (undercounted) year.
+  const complete = rows.filter((r) => r.p !== null && !r.gap);
+  svg.append('path').datum(complete).attr('d', line((r) => r.p)).attr('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2).attr('stroke-dasharray', '2 4');
+  svg.append('path').datum(rows).attr('d', line((r) => r.p, (r) => r.p !== null && !r.gap)).attr('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2.5);
+  for (const r of rows.filter((r) => r.gap && r.p !== null)) {
+    svg.append('circle').attr('cx', x(r.year)).attr('cy', y(r.p)).attr('r', 4).style('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2);
   }
-  const f = rows[0], l = rows[rows.length - 1];
+  // Labels: each series' last value, change measured from 2015-16, the first
+  // year every current school is in the state report.
+  const BASE = '2015-16';
+  const f = rows.find((r) => r.year === BASE);
+  const ld = rows.slice().reverse().find((r) => r.d !== null), lp = rows.slice().reverse().find((r) => r.p !== null);
   const pct = (a, b) => (b < a ? '−' : '+') + Math.abs(Math.round((b - a) / a * 100)) + '%';
-  svg.append('circle').attr('cx', x(l.year)).attr('cy', y(l.d)).attr('r', 4).style('fill', dash.colors[0]);
-  svg.append('circle').attr('cx', x(l.year)).attr('cy', y(l.p)).attr('r', 4).style('fill', dash.colors[1]);
-  svg.append('text').attr('x', x(l.year) + 10).attr('y', y(l.d) + 4).text('District 65: ' + d65.fmt(l.d) + ' (' + pct(f.d, l.d) + ')');
-  svg.append('text').attr('x', x(l.year) + 10).attr('y', y(l.p) + 4).text('Private: ' + d65.fmt(l.p) + ' (' + pct(f.p, l.p) + ')');
+  svg.append('circle').attr('cx', x(ld.year)).attr('cy', y(ld.d)).attr('r', 4).style('fill', dash.colors[0]);
+  svg.append('circle').attr('cx', x(lp.year)).attr('cy', y(lp.p)).attr('r', 4).style('fill', dash.colors[1]);
+  svg.append('text').attr('x', x(ld.year) + 10).attr('y', y(ld.d) + 4).text('District 65: ' + d65.fmt(ld.d) + ' (' + pct(f.d, ld.d) + ' since ' + BASE + ')');
+  svg.append('text').attr('x', x(lp.year) + 10).attr('y', y(lp.p) + 4).text('Private: ' + d65.fmt(lp.p) + ' (' + pct(f.p, lp.p) + ' since ' + BASE + ')');
   const tip = d65.tip(el);
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
     .on('pointermove', (ev) => {
       const [px] = d3.pointer(ev);
       const r = rows.reduce((a, b) => (Math.abs(x(b.year) - px) < Math.abs(x(a.year) - px) ? b : a));
-      tip.show([r.year, 'District 65 K-8: ' + d65.fmt(r.d), 'Private K-8 in the boundary: about ' + d65.fmt(r.p) + (r.gap ? ' (two schools missing from the state report)' : ''), 'Private share: ' + Math.round(r.p / (r.p + r.d) * 1000) / 10 + '%'], Math.min(x(r.year), W * 0.5) / W * el.clientWidth, 10);
+      const L = [r.year];
+      if (r.d !== null) L.push('District 65 K-8: ' + d65.fmt(r.d));
+      if (r.p !== null) L.push('Private K-8 in the boundary: about ' + d65.fmt(r.p) + (r.gap ? ' (a school is missing from the state report, so this is undercounted)' : ''));
+      else if (r.year === '2026-27') L.push('Private: not yet published');
+      if (r.d !== null && r.p !== null) L.push('Private share: ' + Math.round(r.p / (r.p + r.d) * 1000) / 10 + '%');
+      tip.show(L, Math.min(x(r.year), W * 0.5) / W * el.clientWidth, 10);
     })
     .on('pointerleave', () => tip.hide());
 });
@@ -861,10 +889,13 @@ const svgFor = (el, W, H, label) => d3.select(el).append('svg').attr('width', '1
 
 // ---- Capacity (district Nov. 6, 2026 utilization table) -------------------
 // 7,212 K-8 seats with Dewey and Lincolnwood closed (King Arts included).
-// Today's buildings add Dewey (556) and Lincolnwood (about 384), Thrive65
-// estimates using the district's method. These are the only capacity figures
-// on the page.
-const CAP_PLAN = 7212, CAP_NOW = 7212 + 556 + 384;
+// Today's buildings add Dewey (537) and Lincolnwood (about 384). The district
+// publishes no current-method capacity for either. Dewey's 537 is the district's
+// own figure, from the 2022 Cordogan Clark study and the December 2025 board memo;
+// Lincolnwood's 384 is a Thrive65 reconstruction (20 counted classrooms less 4 for
+// STEP and a clinician), within a 360-480 range. These are the only capacity
+// figures on the page.
+const CAP_PLAN = 7212, CAP_NOW = 7212 + 537 + 384;
 // Of the 444 students lost (net) in fall 2020 and 2021, about 150 are still
 // K-8 age; the rest are in high school or have graduated. A fixed figure.
 const LEFT_STILL_K8 = 150;
@@ -962,7 +993,7 @@ function forecastChart(el, ahead) {
     const band = rows.filter((r) => r.lo !== null);
     f.svg.append('path').datum(band).attr('d', d3.area().x((r) => f.x(r.year)).y0((r) => f.y(r.lo)).y1((r) => f.y(r.hi))).style('fill', dash.colors[0]).style('opacity', 0.13);
   } else {
-    for (const [cap, label] of [[CAP_NOW, "Today's buildings: about 8,150 seats"], [CAP_PLAN, 'After the two proposed closures: about 7,200']]) {
+    for (const [cap, label] of [[CAP_NOW, "Today's buildings: about 8,100 seats"], [CAP_PLAN, 'After the two proposed closures: about 7,200']]) {
       f.svg.append('line').attr('x1', f.x.range()[0]).attr('x2', f.x.range()[1]).attr('y1', f.y(cap)).attr('y2', f.y(cap)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '2 3');
       f.svg.append('text').attr('x', f.x.range()[1]).attr('y', f.y(cap) - 6).attr('text-anchor', 'end').text(label);
     }
@@ -994,7 +1025,7 @@ dash.draw('c-levers', (el) => {
   if (s.status !== 'ok') return failed(el, s);
   if (p.status !== 'ok') return failed(el, p);
   el.replaceChildren();
-  const gap = gap2031(CAP_NOW), gap2 = gap2031(CAP_PLAN), priv = +p.data[p.data.length - 1].private_k8;
+  const gap = gap2031(CAP_NOW), gap2 = gap2031(CAP_PLAN), priv = +d65.lastPrivate(p.data).private_k8;
   if (gap === null) { el.textContent = 'This chart could not load.'; return; }
   const rows = [
     { n: 'Every private K-8 student in the boundary', v: Math.round(priv / 10) * 10, c: dash.colors[1] },
@@ -1036,3 +1067,170 @@ else {
 })();
 
 document.addEventListener('DOMContentLoaded', () => dash.start());
+
+// "How the same buildings have been counted" — ported from the Thrive65 dashboard.
+// Append inside assets/js/enrollment-dashboard.js (after the d65 helpers are defined).
+// Needs the 'capacity' dataset (capacity_methods.csv) registered with the loader.
+(function () {
+window.d65 = window.d65 || {};
+d65.capView = d65.capView || 'seats';
+const VINT = [
+  ['cordogan_clark_2022', '2022 study'],
+  ['sdrp_sept_2025', 'Sept. 2025'],
+  ['sdrp_dec_2025', 'Dec. 2025'],
+  ['district_nov_2026', 'Nov. 2026 (current)']
+];
+const EST_COLOR = 'var(--color-fg)';
+function capDraw(el) {
+  const s = dash.data('capacity');
+  if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Failed to load' : '—'; return; }
+  el.replaceChildren();
+  const view = d65.capView, seats = view === 'seats';
+  const pos = (v) => (v && v > 0 ? v : null);
+  const rows = s.data.map((r) => {
+    const caps = VINT.map(([k]) => pos(d65.num(r[k])));
+    const st = d65.num(r.students_2026);
+    const u = (c) => (c === null || !st ? null : Math.round(st / c * 1000) / 10);
+    const est = pos(d65.num(r.t65_est)), eLo = pos(d65.num(r.t65_low)), eHi = pos(d65.num(r.t65_high));
+    const seen = caps.filter((v) => v !== null);
+    return {
+      school: r.school, level: r.level, note: r.note || '', st, caps, utils: caps.map(u),
+      est: est, estLo: eLo, estHi: eHi, estDistrict: r.est_basis === 'district',
+      estU: u(est), estULo: u(eHi), estUHi: u(eLo),
+      spread: seen.length > 1 ? d3.max(seen) - d3.min(seen) : 0
+    };
+  }).sort((a, b) => b.spread - a.spread);
+
+  const bar = document.createElement('div');
+  bar.className = 'legend'; bar.style.gap = '6px'; bar.style.marginBottom = '8px';
+  const btn = (label, on, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(on));
+    b.style.cssText = 'cursor:pointer;font:inherit;padding:4px 10px;border-radius:999px;border:1px solid var(--color-border-line);background:' + (on ? 'var(--color-fg)' : 'transparent') + ';color:' + (on ? 'var(--color-panel)' : 'var(--color-fg)');
+    b.addEventListener('click', fn); return b;
+  };
+  bar.append(btn('Seats', seats, () => { d65.capView = 'seats'; capDraw(el); }));
+  bar.append(btn('How full this fall', !seats, () => { d65.capView = 'util'; capDraw(el); }));
+  const gap = document.createElement('span'); gap.style.width = '14px'; bar.append(gap);
+  const dot = (css, text) => {
+    const w = document.createElement('span');
+    const sw = document.createElement('span');
+    sw.style.cssText = 'display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;margin-right:5px;' + css;
+    w.append(sw, document.createTextNode(text)); bar.append(w);
+  };
+  VINT.forEach(([, name], i) => dot('background:' + dash.colors[i], name));
+  dot('background:var(--color-panel);border:2px solid ' + EST_COLOR, 'Capacity used on this page (no current district figure)');
+  el.append(bar);
+
+  const box = document.createElement('div'); box.className = 'chart'; box.style.minHeight = '440px'; el.append(box);
+  const all = rows.flatMap((r) => (seats ? r.caps.concat([r.estLo, r.estHi]) : r.utils.concat([r.estULo, r.estUHi]))).filter((v) => v !== null);
+  if (!all.length) { box.textContent = '—'; return; }
+  const W = box.clientWidth || 640, rowH = 28, m = { t: 10, r: 104, b: 30, l: 110 };
+  const H = m.t + m.b + rows.length * rowH;
+  const x = d3.scaleLinear([d3.min(all) * 0.95, d3.max(all) * 1.02], [m.l, W - m.r]).nice();
+  const y = d3.scaleBand(rows.map((r) => r.school), [m.t, H - m.b]).padding(0.35);
+  const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H)
+    .attr('role', 'img').attr('aria-label', seats
+      ? 'Published building capacity for each District 65 school under four counts of the same rooms, 2022 to 2026, with the capacity this page uses for the two schools the district no longer counts'
+      : 'How full each District 65 school is this fall, worked out under four different capacity counts, with the capacity this page uses for the two schools the district no longer counts');
+  svg.append('g').attr('class', 'grid').selectAll('line').data(x.ticks(6)).join('line')
+    .attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+  svg.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).ticks(6).tickFormat(seats ? d3.format(',') : ((v) => v + '%')).tickSizeOuter(0));
+  svg.append('g').attr('class', 'axis').attr('transform', 'translate(' + m.l + ',0)')
+    .call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+  const cy = (r) => y(r.school) + y.bandwidth() / 2;
+  for (const r of rows) {
+    const series = seats ? r.caps : r.utils;
+    const vs = series.map((v, i) => ({ v: v, i: i })).filter((d) => d.v !== null);
+    const est = seats ? r.est : r.estU;
+    const eLo = seats ? r.estLo : r.estULo, eHi = seats ? r.estHi : r.estUHi;
+    const pts = vs.map((d) => d.v).concat(est === null ? [] : [est]);
+    if (pts.length > 1) {
+      svg.append('line').attr('x1', x(d3.min(pts))).attr('x2', x(d3.max(pts)))
+        .attr('y1', cy(r)).attr('y2', cy(r)).style('stroke', 'var(--cds-chart-muted)')
+        .attr('stroke-width', 3).attr('stroke-linecap', 'round');
+    }
+    if (eLo !== null && eHi !== null && eLo !== eHi) {
+      svg.append('line').attr('x1', x(eLo)).attr('x2', x(eHi)).attr('y1', cy(r)).attr('y2', cy(r))
+        .style('stroke', EST_COLOR).attr('stroke-width', 1).attr('stroke-dasharray', '2 2');
+      for (const e of [eLo, eHi]) {
+        svg.append('line').attr('x1', x(e)).attr('x2', x(e)).attr('y1', cy(r) - 4).attr('y2', cy(r) + 4)
+          .style('stroke', EST_COLOR).attr('stroke-width', 1);
+      }
+    }
+    svg.append('g').selectAll('circle').data(vs).join('circle')
+      .attr('cx', (d) => x(d.v)).attr('cy', cy(r)).attr('r', (d) => (d.i === 3 ? 6 : 4.5))
+      .style('fill', (d) => dash.colors[d.i]).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
+    if (est !== null) {
+      svg.append('circle').attr('cx', x(est)).attr('cy', cy(r)).attr('r', 5.5)
+        .style('fill', 'var(--color-panel)').style('stroke', EST_COLOR).attr('stroke-width', 2);
+    }
+    const cur = series[3];
+    const lab = cur !== null
+      ? (seats ? d65.fmt(cur) : cur + '%')
+      : (est !== null ? (seats ? d65.fmt(est) : est + '%') + (r.estDistrict ? '' : ' est.') : '—');
+    svg.append('text').attr('x', W - m.r + 8).attr('y', cy(r) + 4)
+      .style('fill', cur === null ? 'var(--color-fg-muted)' : 'var(--color-fg)').text(lab);
+  }
+  const tip = d65.tip(box);
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', m.l).attr('width', W - m.l - m.r).attr('y', (r) => y(r.school) - 3)
+    .attr('height', y.bandwidth() + 6).attr('fill', 'transparent')
+    .on('pointermove', (ev, r) => {
+      const L = [r.school + (r.level === 'Elementary' ? '' : ' (' + r.level.toLowerCase() + ')')];
+      VINT.forEach(([, name], i) => {
+        if (r.caps[i] === null) { if (i === 3) L.push(name + ': no figure published'); return; }
+        L.push(name + ': ' + d65.fmt(r.caps[i]) + ' seats, ' + (r.utils[i] === null ? '—' : r.utils[i] + '% full'));
+      });
+      if (r.est !== null) {
+        const rng = (r.estLo !== null && r.estHi !== null && r.estLo !== r.estHi)
+          ? ' (range ' + d65.fmt(r.estLo) + '–' + d65.fmt(r.estHi) + ' seats, ' + r.estULo + '–' + r.estUHi + '% full)' : '';
+        L.push((r.estDistrict ? "District's figure, used on this page: " : 'Thrive65 estimate: ') + d65.fmt(r.est) + ' seats, ' + r.estU + '% full' + rng);
+      }
+      if (r.st) L.push('Students this fall: ' + d65.fmt(r.st));
+      if (r.spread) L.push('Widest gap between district counts: ' + d65.fmt(r.spread) + ' seats');
+      if (r.note) L.push(r.note);
+      const [px] = d3.pointer(ev, box);
+      tip.show(L, Math.min(px, box.clientWidth * 0.4), cy(r) + 14);
+    })
+    .on('pointerleave', () => tip.hide());
+}
+dash.draw('capmethods', capDraw);
+})();
+
+// Cook County ranking table and median, ported from the Thrive65 dashboard.
+(function () {
+window.ckSort = window.ckSort || { k: 'rank', d: 1 };
+function ckRows() {
+  const s = dash.data('il_districts'); if (s.status !== 'ok') return null;
+  const n = dash.data('nearby'); const shown = new Set(n.status === 'ok' ? n.data.map((r) => r.district) : []);
+  return s.data.filter((r) => r.county === 'Cook' && r.type === 'Elementary District' && +r.enr_2018_19 >= 1500)
+    .sort((a, b) => +a.pct_change - +b.pct_change)
+    .map((r, i) => ({ rank: i + 1, name: r.district === 'Evanston CCSD 65' ? 'District 65 (Evanston)' : r.district, d65: r.district === 'Evanston CCSD 65', a: +r.enr_2018_19, b: +r.enr_2025_26, p: +r.pct_change, shown: shown.has(r.district) }));
+}
+dash.draw('ck-med', (el) => {
+  const r = ckRows(); if (!r) { el.textContent = '—'; return; }
+  const p = r.map((d) => d.p).sort((a, b) => a - b), m = p.length % 2 ? p[(p.length - 1) / 2] : (p[p.length / 2 - 1] + p[p.length / 2]) / 2;
+  el.textContent = (m < 0 ? '−' : '+') + Math.abs(m).toFixed(1) + '%';
+});
+dash.draw('ck-body', (tb) => {
+  const rows = ckRows(); tb.replaceChildren(); if (!rows) return;
+  const st = window.ckSort;
+  rows.sort((x, y) => (st.k === 'name' ? x.name.localeCompare(y.name) : x[st.k] - y[st.k]) * st.d);
+  const pc = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    if (r.d65) { tr.style.fontWeight = '600'; tr.style.background = 'var(--tint)'; }
+    for (const v of [r.rank, (r.shown ? '● ' : '') + r.name, d65.fmt(r.a), d65.fmt(r.b), pc(r.p)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
+    tb.append(tr);
+  }
+  tb.closest('table').querySelectorAll('th[data-ck]').forEach((th) => th.setAttribute('aria-sort', th.dataset.ck === st.k ? (st.d === 1 ? 'ascending' : 'descending') : 'none'));
+});
+document.querySelectorAll('#ck-details th[data-ck]').forEach((th) => {
+  th.style.cursor = 'pointer'; th.tabIndex = 0;
+  const go = () => { const st = window.ckSort; if (st.k === th.dataset.ck) st.d = -st.d; else { st.k = th.dataset.ck; st.d = 1; } if (dash.redraw) dash.redraw(); else dash.draw('ck-body'); };
+  th.addEventListener('click', go);
+  th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+})();

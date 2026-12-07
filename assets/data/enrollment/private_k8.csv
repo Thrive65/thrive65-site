@@ -1,12 +1,18 @@
-year,d65_k8,private_k8,private_incomplete
-2015-16,7371,1035,0
-2016-17,7558,596,1
-2017-18,7496,894,0
-2018-19,7422,872,0
-2019-20,7325,863,0
-2020-21,6929,885,0
-2021-22,6393,999,0
-2022-23,6062,1061,0
-2023-24,5952,950,0
-2024-25,5760,953,0
-2025-26,5630,938,0
+year,d65_k8,private_k8,private_isbe_total,private_incomplete,note
+2010-11,6573,1022,1324,1,Roycemore's K-8 row not listed; private total understated
+2011-12,6809,1126,1427,0,
+2012-13,7027,942,1098,1,Chiaravalle not listed; private total understated
+2013-14,7116,1138,1428,0,
+2014-15,7216,1063,1344,0,
+2015-16,7371,1035,1334,0,First year all seven current schools are listed
+2016-17,7558,596,832,1,Pope John XXIII and Roycemore not listed; private total understated
+2017-18,7496,894,1155,0,
+2018-19,7422,872,1137,0,
+2019-20,7325,863,1128,0,
+2020-21,6929,885,1129,0,
+2021-22,6393,999,1260,0,
+2022-23,6062,1061,1335,0,
+2023-24,5952,950,1204,0,
+2024-25,5760,953,1225,0,
+2025-26,5630,938,1204,0,
+2026-27,5406,,,0,District 65 Oct. 1 2026 count; state private figures not yet published
