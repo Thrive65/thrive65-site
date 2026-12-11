@@ -899,10 +899,23 @@ const CAP_PLAN = 7212, CAP_NOW = 7212 + 537 + 384;
 // Of the 444 students lost (net) in fall 2020 and 2021, about 150 are still
 // K-8 age; the rest are in high school or have graduated. A fixed figure.
 const LEFT_STILL_K8 = 150;
-const gap2031 = (cap) => { const t = trendVal('2031-32', 't65_mid'); return t === null ? null : cap - t; };
+// Empty seats in 2031-32 against Kofron's middle series, rescaled to the official
+// 2021-22 count (the series that has tracked actual enrollment). The 4,558 is
+// Thrive65's figure (his ratio applied to 6,393), not a Kofron headcount.
+const gap2031 = (cap) => { const t = trendVal('2031-32', 'kofron_mid'); return t === null ? null : cap - t; };
+// Students who could come back: every private K-8 student in the boundary (latest
+// ISBE count) plus those who left in 2020-21 and are still K-8 age. A ceiling.
+const returns = () => {
+  const p = dash.data('private_k8'); if (p.status !== 'ok') return null;
+  const r = d65.lastPrivate(p.data); return r ? Math.round(+r.private_k8) + LEFT_STILL_K8 : null;
+};
+const gapRet = (cap) => { const g = gap2031(cap), r = returns(); return g === null || r === null ? null : g - r; };
+const about100 = (el, v) => { el.textContent = v === null ? '—' : 'about ' + fmt(Math.round(v / 100) * 100); };
 
-dash.draw('s-gap', (el) => { const v = gap2031(CAP_NOW); el.textContent = v === null ? '—' : 'about ' + fmt(Math.round(v / 100) * 100); });
-dash.draw('s-gap2', (el) => { const v = gap2031(CAP_PLAN); el.textContent = v === null ? '—' : 'about ' + fmt(Math.round(v / 100) * 100); });
+dash.draw('s-gap', (el) => about100(el, gap2031(CAP_NOW)));
+dash.draw('s-gap2', (el) => about100(el, gap2031(CAP_PLAN)));
+dash.draw('s-gap-ret', (el) => about100(el, gapRet(CAP_NOW)));
+dash.draw('s-gap2-ret', (el) => about100(el, gapRet(CAP_PLAN)));
 dash.draw('s-t65', (el) => { const v = trendVal('2031-32', 't65_mid'); el.textContent = v === null ? '—' : fmt(Math.round(v / 10) * 10); });
 dash.draw('s-t65r', (el) => {
   const a = trendVal('2031-32', 't65_low'), b = trendVal('2031-32', 't65_high');
@@ -1020,30 +1033,63 @@ dash.draw('c-fcst', (el) => forecastChart(el, false));
 dash.draw('c-ahead', (el) => forecastChart(el, true));
 
 // ---- 10. What the district can change ------------------------------------
+// One group per Kofron series (low, middle, high; rescaled to 6,393 in 2021-22),
+// two bars per group (today's buildings, after the two closures). Each bar runs
+// 0 to capacity: students under the forecast, then every possible return (same
+// hue, faded, outlined), then the seats still empty.
+const RET_OPACITY = 0.4;
+dash.draw('lv-ret', (el) => { const r = returns(); el.textContent = r === null ? '—' : fmt(r); });
+dash.draw('lg-lv0', (el) => { el.style.background = dash.colors[0]; el.style.opacity = 1; });
+dash.draw('lg-lv1', (el) => { el.style.background = dash.colors[1]; el.style.opacity = 1; });
+dash.draw('lg-lvr', (el) => { el.style.background = dash.colors[0]; el.style.opacity = RET_OPACITY; el.style.outline = '1px solid ' + dash.colors[0]; el.style.outlineOffset = '-1px'; });
+dash.draw('lg-lve', (el) => { el.style.background = 'var(--cds-chart-muted)'; el.style.opacity = 1; });
 dash.draw('c-levers', (el) => {
   const s = dash.data('district_trend'), p = dash.data('private_k8');
   if (s.status !== 'ok') return failed(el, s);
   if (p.status !== 'ok') return failed(el, p);
   el.replaceChildren();
-  const gap = gap2031(CAP_NOW), gap2 = gap2031(CAP_PLAN), priv = +d65.lastPrivate(p.data).private_k8;
-  if (gap === null) { el.textContent = 'This chart could not load.'; return; }
-  const rows = [
-    { n: 'Every private K-8 student in the boundary', v: Math.round(priv / 10) * 10, c: dash.colors[1] },
-    { n: 'Students who left in 2020-21, still K-8 age', v: LEFT_STILL_K8, c: dash.colors[1] },
-    { n: "Empty seats in 2031-32, today's buildings", v: Math.round(gap / 100) * 100, c: 'var(--cds-chart-muted)', u: Math.round((CAP_NOW - gap) / CAP_NOW * 100) },
-    { n: 'Empty seats in 2031-32, after the two proposed closures', v: Math.round(gap2 / 100) * 100, c: 'var(--cds-chart-muted)', u: Math.round((CAP_PLAN - gap2) / CAP_PLAN * 100) }
-  ];
-  const W = el.clientWidth || 600, H = 300, m = { t: 8, r: 80, b: 10, l: 10 };
-  const x = d3.scaleLinear([0, d3.max(rows, (r) => r.v)], [m.l, W - m.r]);
-  const rowH = (H - m.t - m.b) / rows.length, bh = Math.min(26, rowH * 0.42);
-  const svg = svgFor(el, W, H, 'Students each possibility could add, compared with empty building space expected by 2031-32');
-  rows.forEach((r, i) => {
-    const y0 = m.t + rowH * i;
-    svg.append('text').attr('x', m.l).attr('y', y0 + 14).style('fill', 'var(--color-fg)').text(r.n);
-    svg.append('rect').attr('x', m.l).attr('y', y0 + 22).attr('width', Math.max(2, x(r.v) - m.l)).attr('height', bh).attr('rx', 3).style('fill', r.c);
-    svg.append('text').attr('x', x(r.v) + 6).attr('y', y0 + 22 + bh / 2 + 4).text('about ' + fmt(r.v));
-    if (r.u !== undefined) svg.append('text').attr('x', m.l + 8).attr('y', y0 + 22 + bh / 2 + 4).style('fill', 'var(--color-fg)').text('Buildings about ' + r.u + '% full');
+  const RET = returns();
+  const series = [['Low', 'kofron_low'], ['Middle ★', 'kofron_mid'], ['High', 'kofron_high']].map(([n, k]) => ({ n, v: trendVal('2031-32', k) }));
+  if (RET === null || series.some((g) => g.v === null)) { el.textContent = 'This chart could not load.'; return; }
+  const sets = [{ n: "Today's buildings", cap: CAP_NOW, c: dash.colors[0] }, { n: 'After the two closures', cap: CAP_PLAN, c: dash.colors[1] }];
+  const W = el.clientWidth || 600, side = W >= 560;
+  const bh = 22, bgap = 6, lblH = side ? 0 : 20, ggap = 18;
+  const groupH = lblH + bh * 2 + bgap, H = 12 + series.length * groupH + (series.length - 1) * ggap;
+  const pct = (v, cap) => Math.round(v / cap * 100) + '%';
+  const emptyOf = (g, b) => Math.round((b.cap - g.v - RET) / 10) * 10;
+  // Narrow: the returns segment is too thin for its label, so it joins the
+  // label right of the bar. The right margin fits the longest of those labels.
+  const outLabel = (g, b) => (side ? '' : pct(g.v + RET, b.cap) + ', ') + fmt(emptyOf(g, b)) + ' empty';
+  const svg = svgFor(el, W, H, 'How full District 65 buildings would be in 2031-32 under the low, middle and high forecasts (' + series.map((g) => fmt(g.v)).join(', ') + ' students), in today\'s buildings (about 8,100 seats) and after the two proposed closures (about 7,200), with and without ' + fmt(RET) + ' private-school students and students who left coming back');
+  const probe = svg.append('text');
+  const wR = d3.max(series.flatMap((g) => sets.map((b) => probe.text(outLabel(g, b)).node().getComputedTextLength())));
+  probe.remove();
+  const m = { t: 6, r: Math.ceil(wR) + 8, l: side ? 150 : 4 };
+  const x = d3.scaleLinear([0, CAP_NOW], [m.l, W - m.r]);
+  const tip = d65.tip(el);
+  series.forEach((g, gi) => {
+    const gy = m.t + gi * (groupH + ggap);
+    const lab = svg.append('text').attr('x', side ? 0 : m.l).attr('y', side ? gy + bh + bgap / 2 - 3 : gy + 13).style('fill', 'var(--color-fg)');
+    lab.append('tspan').style('font-weight', 600).text(g.n + (side ? '' : ' · '));
+    lab.append('tspan').attr('x', side ? 0 : null).attr('dy', side ? 14 : null).text(fmt(g.v) + ' students');
+    sets.forEach((b, bi) => {
+      const y = gy + lblH + bi * (bh + bgap), cy = y + bh / 2 + 4;
+      const x0 = x(0), x1 = x(g.v), x2 = x(Math.min(b.cap, g.v + RET)), x3 = x(b.cap);
+      const empty = emptyOf(g, b);
+      svg.append('rect').attr('x', x2).attr('y', y).attr('width', Math.max(0, x3 - x2)).attr('height', bh).style('fill', 'var(--cds-chart-muted)');
+      svg.append('rect').attr('x', x1).attr('y', y + 0.5).attr('width', Math.max(0, x2 - x1 - 0.5)).attr('height', bh - 1).style('fill', b.c).style('fill-opacity', RET_OPACITY).style('stroke', b.c).attr('stroke-width', 1);
+      svg.append('rect').attr('x', x0).attr('y', y).attr('width', x1 - x0).attr('height', bh).style('fill', b.c);
+      const inS = svg.append('text').attr('x', x0 + 6).attr('y', cy).style('fill', 'var(--color-panel)').style('font-weight', 700).text(pct(g.v, b.cap) + ' full');
+      if (inS.node().getComputedTextLength() + 10 > x1 - x0) inS.text(pct(g.v, b.cap));
+      const inR = svg.append('text').attr('x', (x1 + x2) / 2).attr('y', cy).attr('text-anchor', 'middle').style('fill', 'var(--color-fg)').style('font-weight', 600).text(pct(g.v + RET, b.cap));
+      if (!side || inR.node().getComputedTextLength() + 6 > x2 - x1) inR.remove();
+      svg.append('text').attr('x', x3 + 6).attr('y', cy).style('fill', 'var(--color-fg)').text(outLabel(g, b));
+      svg.append('rect').attr('x', x0).attr('y', y).attr('width', W - x0).attr('height', bh).attr('fill', 'transparent')
+        .on('pointermove', () => tip.show([g.n.replace(' ★', '') + ' forecast, ' + b.n.toLowerCase() + ' (' + fmt(b.cap) + ' seats)', fmt(g.v) + ' students: ' + pct(g.v, b.cap) + ' full', 'With ' + fmt(RET) + ' more: ' + pct(g.v + RET, b.cap) + ' full', 'Still empty: about ' + fmt(empty)], Math.min(x1, W * 0.5) / W * el.clientWidth, (y + bh) / H * el.clientHeight))
+        .on('pointerleave', () => tip.hide());
+    });
   });
+  el.style.minHeight = '0'; // the reserved loading height is taller than this chart
 });
 
 // ---- Highlight the chapter in view ---------------------------------------
